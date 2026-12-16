@@ -1,0 +1,17 @@
+{
+  "name": "submission-portal",
+  "version": "1.0.0",
+  "description": "Assignment Submission Portal with Jenkins CI (CSC418 Assignment 3, FA23-BSE-007)",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/portal.test.js",
+    "test:report": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/report-reporter.js --test-reporter-destination=stdout test/portal.test.js",
+    "report:send": "node scripts/send-report.js",
+    "receiver": "node receiver/receiver.js",
+    "report:finalize": "node scripts/finalize-report.js"
+  }
+}

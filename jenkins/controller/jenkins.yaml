@@ -1,0 +1,63 @@
+# Jenkins Configuration as Code for the controller (FA23-BSE-007)
+jenkins:
+  systemMessage: "FA23-BSE-007 Jenkins Controller: schedules and coordinates jobs only. Built-in node has 0 executors; builds run on agent fa23-bse-007-linux."
+  numExecutors: 0
+  mode: EXCLUSIVE
+  labelString: "controller"
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          name: "Maryam Fatima (FA23-BSE-007)"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: "fa23-bse-007-linux"
+        nodeDescription: "FA23-BSE-007 Docker build agent (container fa23-bse-007-jenkins-agent)"
+        labelString: "fa23-bse-007-linux linux"
+        numExecutors: 1
+        mode: EXCLUSIVE
+        remoteFS: "/home/jenkins/agent"
+        launcher:
+          inbound:
+            webSocket: true
+            workDirSettings:
+              disabled: false
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+        retentionStrategy: "always"
+
+unclassified:
+  location:
+    url: "http://localhost:8081/"
+
+jobs:
+  - script: >
+      pipelineJob('fa23-bse-007-assignment-pipeline') {
+        description('CSC418 Assignment 3 (FA23-BSE-007): CI pipeline for the Assignment Submission Portal. Runs on agent label fa23-bse-007-linux, polls GitHub every minute.')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM {
+                scmpoll_spec('* * * * *')
+              }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }
